@@ -1,0 +1,42 @@
+{
+  "id": "fastapi-kv-with-redis",
+  "name": "FastAPI KV with Redis",
+  "description": "Simple FastAPI KV API backed by Redis, running on Magic Containers.",
+  "icon": "code",
+  "containers": [
+    {
+      "name": "app",
+      "imageNamespace": "library",
+      "imageName": "python",
+      "imageTag": "3.13-slim",
+      "environmentVariables": [
+        {
+          "key": "REDIS_URL",
+          "value": "redis://redis:6379"
+        }
+      ],
+      "volumes": [],
+      "endpoints": [
+        {
+          "displayName": "HTTP",
+          "type": "CDN",
+          "containerPort": 8080
+        }
+      ]
+    },
+    {
+      "name": "redis",
+      "imageNamespace": "library",
+      "imageName": "redis",
+      "imageTag": "7-alpine",
+      "environmentVariables": [],
+      "volumes": [
+        {
+          "mountPath": "/data",
+          "sizeMB": 256
+        }
+      ],
+      "endpoints": []
+    }
+  ]
+}
