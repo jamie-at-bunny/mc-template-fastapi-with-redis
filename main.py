@@ -6,9 +6,16 @@ from pydantic import BaseModel
 
 app = FastAPI()
 
-r = redis.Redis.from_url(
-    os.environ.get("REDIS_URL", "redis://redis:6379"), decode_responses=True
-)
+r = None
+
+
+def get_redis():
+    global r
+    if r is None:
+        r = redis.Redis.from_url(
+            os.environ.get("REDIS_URL", "redis://localhost:6379"), decode_responses=True
+        )
+    return r
 
 
 class Value(BaseModel):
@@ -37,13 +44,13 @@ def root():
 
 @app.put("/kv/{key}")
 def put_key(key: str, body: Value) -> KeyValue:
-    r.set(key, body.value)
+    get_redis().set(key, body.value)
     return KeyValue(key=key, value=body.value)
 
 
 @app.get("/kv/{key}")
 def get_key(key: str) -> KeyValue:
-    value = r.get(key)
+    value = get_redis().get(key)
     if value is None:
         raise HTTPException(status_code=404, detail="Key not found")
     return KeyValue(key=key, value=value)
@@ -51,6 +58,6 @@ def get_key(key: str) -> KeyValue:
 
 @app.delete("/kv/{key}")
 def delete_key(key: str):
-    if not r.delete(key):
+    if not get_redis().delete(key):
         raise HTTPException(status_code=404, detail="Key not found")
     return {"deleted": True}
